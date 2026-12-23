@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trevor Posting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(167, 243, 208, 0.35), transparent 44%),
+        radial-gradient(circle at 82% 14%, rgba(254, 240, 138, 0.30), transparent 42%),
+        linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 50%, #fefce8 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    html.dark body {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14), transparent 44%),
+        radial-gradient(circle at 82% 14%, rgba(56, 189, 248, 0.10), transparent 42%),
+        linear-gradient(135deg, #020617 0%, #0f172a 55%, #052e16 100%);
+    }
+
+    #branch-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .branch-header {
+      border: 2.5px solid var(--branch-color, #16a34a);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .branch-header:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.18);
+    }
+
+    html.dark .branch-header {
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    html.dark .branch-header input {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    html.dark .tags-panel {
+      background-color: rgba(15, 23, 42, 0.85);
+      border-color: #334155;
+    }
+
+    .chevron {
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+    .branch-node.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .tags-panel {
+      display: none;
+      animation: fadeSlide 0.16s ease-out;
+    }
+    .branch-node.open .tags-panel {
+      display: flex;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tronco y copa orgánicos del árbol */
+    .tree-canopy-bg {
+      position: absolute;
+      inset: 0 2% 95px 2%;
+      border-radius: 50% 50% 42% 42% / 58% 58% 36% 36%;
+      background:
+        radial-gradient(circle at 22% 30%, rgba(134, 239, 172, 0.48), transparent 46%),
+        radial-gradient(circle at 78% 28%, rgba(74, 222, 128, 0.40), transparent 45%),
+        radial-gradient(circle at 50% 18%, rgba(187, 247, 208, 0.55), transparent 50%),
+        radial-gradient(circle at 50% 62%, rgba(22, 163, 74, 0.18), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    html.dark .tree-canopy-bg {
+      background:
+        radial-gradient(circle at 22% 30%, rgba(16, 185, 129, 0.14), transparent 46%),
+        radial-gradient(circle at 78% 28%, rgba(5, 150, 105, 0.12), transparent 45%),
+        radial-gradient(circle at 50% 62%, rgba(6, 78, 59, 0.22), transparent 60%);
+    }
+
+    .trunk-body {
+      width: 58px;
+      height: 82px;
+      background: linear-gradient(90deg, #5c3a21 0%, #8b5a2b 48%, #4a2e19 100%);
+      border-left: 2px solid #3d2514;
+      border-right: 2px solid #3d2514;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .tag-pill {
+      border: 1.5px solid var(--branch-color, #16a34a);
+      background: var(--branch-soft, #dcfce7);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .tag-pill:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.95);
+    }
+
+    .sticky-note {
+      background: #fef08a;
+      border: 2px solid #facc15;
+      transform: rotate(-1deg);
+      box-shadow: 0 22px 44px -12px rgba(15, 23, 42, 0.28);
+    }
+
+    html.dark .sticky-note {
+      background: #fef08a;
+      color: #422006;
+    }
+
+    @media (max-width: 720px) {
+      #branch-lines, #trunkAnchor {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-900 dark:text-slate-100 antialiased flex flex-col transition-colors duration-200">
+
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-emerald-200/80 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg shadow-xs select-none">🌳</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-950 dark:text-emerald-100 leading-tight">Trevor Posting</h1>
+          <p id="privacyBadge" class="text-[11px] text-emerald-800/75 dark:text-emerald-300/80 hidden sm:block">Perfil privado local</p>
+        </div>
+      </div>
+
+      <!-- Selector de perfil / usuario -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-emerald-50/90 dark:bg-slate-800/90 border border-emerald-200 dark:border-slate-700 rounded-2xl px-2.5 py-1.5">
+        <label for="userSelect" class="text-xs font-bold text-emerald-900 dark:text-emerald-200">Usuario:</label>
+        <select id="userSelect" class="text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-emerald-300 dark:border-slate-600 rounded-lg px-2 py-1 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        <button id="lockUserBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 dark:hover:bg-amber-900 text-amber-950 dark:text-amber-100 border border-amber-300 dark:border-amber-700 transition" title="Configurar o bloquear PIN del perfil">PIN</button>
+        <button id="newUserBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white transition" title="Crear nuevo usuario privado">+ Usuario</button>
+        <button id="dupUserBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-100 dark:hover:bg-slate-700 text-emerald-900 dark:text-emerald-100 border border-emerald-300 dark:border-slate-600 transition" title="Duplicar árbol actual en otro usuario">Duplicar</button>
+        <button id="delUserBtn" type="button" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition" title="Eliminar perfil actual">Borrar</button>
+      </div>
+    </div>
+
+    <!-- Acciones del árbol -->
+    <div class="max-w-6xl mx-auto px-4 pb-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="expandAllBtn" type="button" class="px-3 py-1 text-xs font-semibold rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">Expandir todo</button>
+        <button id="collapseAllBtn" type="button" class="px-3 py-1 text-xs font-semibold rounded-full bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition">Contraer todo</button>
+        <button id="addBranchBtn" type="button" class="px-3.5 py-1 text-xs font-bold rounded-full bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white transition">+ Nueva rama</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="themeToggleBtn" type="button" class="px-3 py-1 text-xs font-semibold rounded-full bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 transition">Tema: Claro</button>
+        <button id="exportBtn" type="button" class="px-3 py-1 text-xs font-semibold rounded-full bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 border border-emerald-300 dark:border-slate-700 text-emerald-900 dark:text-emerald-200 transition">Exportar JSON</button>
+        <label for="importInput" class="px-3 py-1 text-xs font-semibold rounded-full bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-slate-800 border border-emerald-300 dark:border-slate-700 text-emerald-900 dark:text-emerald-200 transition cursor-pointer">Importar JSON</label>
+        <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Escenario del árbol -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 relative" id="treeStage">
+    <div class="tree-canopy-bg" aria-hidden="true"></div>
+    <svg id="branch-lines" aria-hidden="true"></svg>
+    <div id="branchesGrid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14 items-start pt-4"></div>
+
+    <!-- Tronco y raíces centrales -->
+    <div id="trunkAnchor" class="relative z-10 flex flex-col items-center mt-10 select-none" title="Tronco del árbol">
+      <div class="w-40 py-1.5 rounded-full bg-emerald-900 text-emerald-50 border-2 border-emerald-300 text-center text-xs font-bold tracking-wide shadow-md">
+        Base del Árbol
+      </div>
+      <div class="trunk-body"></div>
+      <svg width="260" height="48" viewBox="0 0 260 48" fill="none" class="overflow-visible -mt-0.5" aria-hidden="true">
+        <path d="M112 0 C92 18, 56 32, 14 46" stroke="#6b4423" stroke-width="10" stroke-linecap="round" />
+        <path d="M124 0 C116 20, 100 34, 76 47" stroke="#5c3a21" stroke-width="8" stroke-linecap="round" />
+        <path d="M130 0 L130 48" stroke="#4a2e19" stroke-width="9" stroke-linecap="round" />
+        <path d="M136 0 C144 20, 160 34, 184 47" stroke="#5c3a21" stroke-width="8" stroke-linecap="round" />
+        <path d="M148 0 C168 18, 204 32, 246 46" stroke="#6b4423" stroke-width="10" stroke-linecap="round" />
+      </svg>
+    </div>
+  </main>
+
+  <!-- Popover tipo post-it -->
+  <div id="noteBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/25 p-4 backdrop-blur-[2px]">
+    <div class="sticky-note rounded-2xl w-full max-w-sm p-4 flex flex-col gap-3">
+      <div class="flex items-center gap-2">
+        <input id="noteTitle" type="text" placeholder="Nombre de la etiqueta" class="flex-1 rounded-lg bg-white/60 border border-amber-400/60 px-2.5 py-1.5 text-sm font-bold text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        <button id="closeNoteBtn" type="button" class="w-8 h-8 rounded-full bg-amber-900/10 hover:bg-amber-900/20 text-amber-950 font-bold transition" aria-label="Cerrar notita">✕</button>
+      </div>
+      <textarea id="noteBody" rows="6" placeholder="Escribe el mensaje o macro aquí..." class="w-full rounded-xl bg-white/50 border border-amber-400/60 p-2.5 text-sm leading-relaxed text-amber-950 resize-y focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+      <div class="flex items-center gap-2">
+        <button id="copyNoteBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-amber-950 hover:bg-amber-900 text-amber-100 text-xs sm:text-sm font-bold transition">Copiar</button>
+        <button id="deleteNoteBtn" type="button" class="py-2 px-3 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs sm:text-sm font-bold transition">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de entrada (crear usuario / nueva rama) -->
+  <div id="inputModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/40 p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-slate-700 shadow-2xl p-5 space-y-4">
+      <h2 id="inputModalTitle" class="text-base font-bold text-slate-900 dark:text-slate-100">Crear</h2>
+      <input id="inputModalField" type="text" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      <div id="inputModalPinWrap" class="hidden space-y-1">
+        <label for="inputModalPin" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">PIN privado (4+ dígitos)</label>
+        <input id="inputModalPin" type="password" inputmode="numeric" placeholder="Ej. 1234" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="inputModalCancel" type="button" class="px-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">Cancelar</button>
+        <button id="inputModalOk" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de PIN / Desbloqueo -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-700 shadow-2xl p-5 space-y-4">
+      <h2 id="pinModalTitle" class="text-base font-bold text-slate-900 dark:text-slate-100">Perfil privado</h2>
+      <p id="pinModalDesc" class="text-xs text-slate-600 dark:text-slate-300"></p>
+      <input id="pinModalInput" type="password" inputmode="numeric" placeholder="Ingresa tu PIN" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      <div class="flex flex-wrap justify-between gap-2">
+        <button id="pinClearBtn" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">Quitar PIN</button>
+        <div class="flex gap-2">
+          <button id="pinCancelBtn" type="button" class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-700">Cancelar</button>
+          <button id="pinOkBtn" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950">Aceptar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/40 p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white border border-rose-200 shadow-2xl p-5 space-y-4">
+      <h2 id="confirmModalTitle" class="text-base font-bold text-slate-900">Confirmar</h2>
+      <p id="confirmModalDesc" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmModalCancel" type="button" class="px-4 py-2 text-sm rounded-xl border border-slate-200 hover:bg-slate-50">Cancelar</button>
+        <button id="confirmModalOk" type="button" class="px-4 py-2 text-sm font-semibold rounded-xl bg-rose-600 hover:bg-rose-700 text-white">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de aviso -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-emerald-950 text-emerald-50 px-4 py-2 text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const MULTI_KEY = 'arbol_etiquetas_multi_v1';
+      const LEGACY_KEY = 'arbol_etiquetas_desplegable_v1';
+      const THEME_KEY = 'arbol_etiquetas_theme_v1';
+
+      const PALETTE = [
+        { color: '#16a34a', soft: '#dcfce7' },
+        { color: '#d97706', soft: '#fef3c7' },
+        { color: '#0284c7', soft: '#e0f2fe' },
+        { color: '#e11d48', soft: '#ffe4e6' },
+        { color: '#7c3aed', soft: '#ede9fe' },
+        { color: '#0d9488', soft: '#ccfbf1' }
+      ];
+
+      const DEFAULT_DATA = [
+        {
+          id: 'b1',
+          name: 'Apertura',
+          color: '#16a34a',
+          soft: '#dcfce7',
+          open: false,
+          tags: [
+            { id: 't1', label: 'Saludo', text: 'Hola, gracias por comunicarte. ¿En qué te puedo ayudar hoy?' },
+            { id: 't2', label: 'Espera breve', text: 'Dame un momento por favor mientras reviso tu información.' },
+            { id: 't3', label: 'Bienvenida', text: '¡Bienvenido! Con gusto te asisto con tu solicitud.' }
+          ]
+        },
+        {
+          id: 'b2',
+          name: 'Validación',
+          color: '#d97706',
+          soft: '#fef3c7',
+          open: false,
+          tags: [
+            { id: 't4', label: 'Pedir captura', text: '¿Podrías compartirme una captura de pantalla del mensaje o error?' },
+            { id: 't5', label: 'Solicitar folio', text: 'Para validar tu caso, indícame tu número de folio o documento.' },
+            { id: 't6', label: 'Fecha y hora', text: '¿Me confirmas la fecha y hora aproximada en que ocurrió?' }
+          ]
+        },
+        {
+          id: 'b3',
+          name: 'Seguimiento',
+          color: '#0284c7',
+          soft: '#e0f2fe',
+          open: false,
+          tags: [
+            { id: 't7', label: 'En revisión', text: 'Tu solicitud sigue en revisión. Te mantendremos al tanto por esta vía.' },
+            { id: 't8', label: 'Escalar a TI', text: 'Hemos escalado el caso al equipo técnico para su validación.' },
+            { id: 't9', label: 'Check-in', text: '¿Pudiste verificar si el inconveniente quedó resuelto?' }
+          ]
+        },
+        {
+          id: 'b4',
+          name: 'Cierre',
+          color: '#e11d48',
+          soft: '#ffe4e6',
+          open: false,
+          tags: [
+            { id: 't10', label: 'Resuelto', text: 'Nos alegra haberte ayudado. Daremos por cerrado el caso por ahora.' },
+            { id: 't11', label: 'Despedida', text: 'Gracias por tu tiempo. ¡Quedamos a tu orden para cualquier consulta!' }
+          ]
+        }
+      ];
+
+      function clone(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function loadMultiState() {
+        try {
+          const raw = localStorage.getItem(MULTI_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.users && Object.keys(parsed.users).length > 0) {
+              return {
+                currentUser: parsed.currentUser,
+                users: parsed.users,
+                pins: parsed.pins || {}
+              };
+            }
+          }
+          // Migrar datos previos si existen
+          const legacy = localStorage.getItem(LEGACY_KEY);
+          if (legacy) {
+            const parsedLegacy = JSON.parse(legacy);
+            if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
+              return { currentUser: 'Principal', users: { Principal: parsedLegacy }, pins: {} };
+            }
+          }
+        } catch (_) {}
+        return { currentUser: 'Principal', users: { Principal: clone(DEFAULT_DATA) }, pins: {} };
+      }
+
+      let store = loadMultiState();
+      let currentUser = store.currentUser;
+      let branches = store.users[currentUser] || clone(DEFAULT_DATA);
+      store.users[currentUser] = branches;
+      // Por seguridad, cualquier perfil con PIN arranca bloqueado al cargar la página
+      let unlockedUsers = new Set();
+
+      let activeBranchId = null;
+      let activeTagId = null;
+      let editingBranchId = null;
+      let inputCallback = null;
+      let confirmCallback = null;
+      let pinCallback = null;
+      let pinAllowClear = false;
+      let toastTimer = null;
+
+      // Referencias DOM requeridas por los eventos y el renderizado
+      const userSelect = document.getElementById('userSelect');
+      const privacyBadge = document.getElementById('privacyBadge');
+      const branchLines = document.getElementById('branch-lines');
+      const treeStage = document.getElementById('treeStage');
+      const branchesGrid = document.getElementById('branchesGrid');
+      const trunkAnchor = document.getElementById('trunkAnchor');
+
+      const noteBackdrop = document.getElementById('noteBackdrop');
+      const noteTitle = document.getElementById('noteTitle');
+      const noteBody = document.getElementById('noteBody');
+      const copyNoteBtn = document.getElementById('copyNoteBtn');
+
+      const inputModal = document.getElementById('inputModal');
+      const inputModalTitle = document.getElementById('inputModalTitle');
+      const inputModalField = document.getElementById('inputModalField');
+      const inputModalPinWrap = document.getElementById('inputModalPinWrap');
+      const inputModalPin = document.getElementById('inputModalPin');
+
+      const pinModal = document.getElementById('pinModal');
+      const pinModalTitle = document.getElementById('pinModalTitle');
+      const pinModalDesc = document.getElementById('pinModalDesc');
+      const pinModalInput = document.getElementById('pinModalInput');
+      const pinClearBtn = document.getElementById('pinClearBtn');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmModalTitle = document.getElementById('confirmModalTitle');
+      const confirmModalDesc = document.getElementById('confirmModalDesc');
+
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const toastEl = document.getElementById('toast');
+
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', Boolean(isDark));
+        if (themeToggleBtn) {
+          themeToggleBtn.textContent = isDark ? 'Tema: Oscuro' : 'Tema: Claro';
+        }
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        } catch (_) {}
+        requestAnimationFrame(drawLines);
+      }
+
+      function copyText(text, onDone) {
+        const done = () => {
+          if (typeof onDone === 'function') onDone();
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        } else {
+          fallbackCopy(text, done);
+        }
+      }
+
+      function fallbackCopy(text, done) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        } catch (_) {
+          showToast('No se pudo copiar');
+        }
+      }
+
+      function isUserLocked(name) {
+        return Boolean(store.pins && store.pins[name] && !unlockedUsers.has(name));
+      }
+
+      async function hashPin(pin) {
+        const clean = String(pin).trim();
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h = 0;
+        for (let i = 0; i < clean.length; i++) h = ((h << 5) - h + clean.charCodeAt(i)) | 0;
+        return String(h);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
+      }
+
+      function save() {
+        store.currentUser = currentUser;
+        store.users[currentUser] = branches;
+        try {
+          localStorage.setItem(MULTI_KEY, JSON.stringify(store));
+        } catch (_) {}
+      }
+
+      function openInputModal(title, defaultValue, cb, showPin = false) {
+        inputModalTitle.textContent = title;
+        inputModalField.value = defaultValue || '';
+        inputModalPin.value = '';
+        inputModalPinWrap.classList.toggle('hidden', !showPin);
+        inputCallback = cb;
+        inputModal.classList.remove('hidden');
+        inputModal.classList.add('flex');
+        setTimeout(() => inputModalField.focus(), 0);
+      }
+
+      function closeInputModal() {
+        inputModal.classList.add('hidden');
+        inputModal.classList.remove('flex');
+        inputModalPinWrap.classList.add('hidden');
+        inputCallback = null;
+      }
+
+      function openPinModal(title, desc, cb, allowClear = false) {
+        pinModalTitle.textContent = title;
+        pinModalDesc.textContent = desc;
+        pinModalInput.value = '';
+        pinAllowClear = allowClear;
+        pinClearBtn.classList.toggle('hidden', !allowClear);
+        pinCallback = cb;
+        pinModal.classList.remove('hidden');
+        pinModal.classList.add('flex');
+        setTimeout(() => pinModalInput.focus(), 0);
+      }
+
+      function closePinModal() {
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+        pinCallback = null;
+      }
+
+      function openConfirmModal(title, desc, cb) {
+        confirmModalTitle.textContent = title;
+        confirmModalDesc.textContent = desc;
+        confirmCallback = cb;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function renderUsers() {
+        userSelect.innerHTML = '';
+        Object.keys(store.users).forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          const locked = isUserLocked(name);
+          opt.textContent = `${store.pins[name] ? (locked ? '🔒 ' : '🔑 ') : ''}${name}`;
+          opt.selected = name === currentUser;
+          userSelect.appendChild(opt);
+        });
+        privacyBadge.textContent = store.pins[currentUser]
+          ? (isUserLocked(currentUser)
+              ? `Perfil "${currentUser}" bloqueado con PIN`
+              : `Perfil "${currentUser}" desbloqueado`)
+          : `Perfil "${currentUser}" (sin PIN — clic en PIN / Bloquear para proteger)`;
+      }
+
+      function drawLines() {
+        if (!branchLines || !treeStage || !trunkAnchor) return;
+        const stageRect = treeStage.getBoundingClientRect();
+        const trunkTop = trunkAnchor.querySelector('div') || trunkAnchor;
+        const trunkRect = trunkTop.getBoundingClientRect();
+        const endX = trunkRect.left - stageRect.left + trunkRect.width / 2;
+        const endY = trunkRect.top - stageRect.top + 8;
+
+        branchLines.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+        branchLines.innerHTML = '';
+
+        document.querySelectorAll('.branch-header').forEach((header) => {
+          const bId = header.dataset.branchId;
+          const branch = branches.find((b) => b.id === bId);
+          if (!branch) return;
+
+          const r = header.getBoundingClientRect();
+          const startX = r.left - stageRect.left + r.width / 2;
+          const startY = r.top - stageRect.top + r.height / 2;
+
+          // Curva orgánica tipo rama de árbol
+          const ctrlX = endX + (startX - endX) * 0.28;
+          const ctrlY = startY + (endY - startY) * 0.62;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', `M ${endX.toFixed(1)} ${endY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${startX.toFixed(1)} ${startY.toFixed(1)}`);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#784724');
+          path.setAttribute('stroke-width', '8');
+          path.setAttribute('stroke-opacity', '0.78');
+          path.setAttribute('stroke-linecap', 'round');
+          branchLines.appendChild(path);
+
+          // Resalte sutil con el color de la rama
+          const accent = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          accent.setAttribute('d', `M ${endX.toFixed(1)} ${endY.toFixed(1)} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${startX.toFixed(1)} ${startY.toFixed(1)}`);
+          accent.setAttribute('fill', 'none');
+          accent.setAttribute('stroke', branch.color);
+          accent.setAttribute('stroke-width', '3');
+          accent.setAttribute('stroke-opacity', '0.75');
+          accent.setAttribute('stroke-linecap', 'round');
+          branchLines.appendChild(accent);
+        });
+      }
+
+      function finishRename(branch, newName) {
+        const trimmed = newName.trim();
+        if (trimmed) branch.name = trimmed;
+        editingBranchId = null;
+        save();
+        render();
+      }
+
+      function render() {
+        branchesGrid.innerHTML = '';
+
+        // Si el perfil actual tiene PIN y no está desbloqueado, ocultar el árbol y exigir PIN
+        if (isUserLocked(currentUser)) {
+          branchLines.innerHTML = '';
+          trunkAnchor.classList.add('hidden');
+          branchesGrid.innerHTML = `
+            <div class="md:col-span-2 mx-auto w-full max-w-md rounded-3xl bg-white/95 dark:bg-slate-900/95 border-2 border-amber-300 dark:border-amber-700 shadow-xl p-6 text-center space-y-4">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 flex items-center justify-center text-2xl">🔒</div>
+              <div class="space-y-1">
+                <h2 class="text-lg font-extrabold text-slate-900 dark:text-slate-100">Perfil "${escapeAttr(currentUser)}" bloqueado</h2>
+                <p class="text-xs text-slate-600 dark:text-slate-300">Ingresa el PIN privado para ver y editar este árbol.</p>
+              </div>
+              <button id="unlockTreeBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm transition">
+                Desbloquear con PIN
+              </button>
+            </div>
+          `;
+          const unlockBtn = document.getElementById('unlockTreeBtn');
+          if (unlockBtn) {
+            unlockBtn.addEventListener('click', () => promptUnlockUser(currentUser));
+          }
+          return;
+        }
+
+        trunkAnchor.classList.remove('hidden');
+
+        branches.forEach((branch) => {
+          const node = document.createElement('div');
+          node.className = `branch-node flex flex-col items-center ${branch.open ? 'open' : ''}`;
+          node.style.setProperty('--branch-color', branch.color);
+          node.style.setProperty('--branch-soft', branch.soft);
+
+          const header = document.createElement('div');
+          header.className = 'branch-header inline-flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-md cursor-pointer select-none max-w-full';
+          header.dataset.branchId = branch.id;
+          header.onclick = () => {
+            if (editingBranchId === branch.id) return;
+            branch.open = !branch.open;
+            save();
+            render();
+          };
+
+          const dot = document.createElement('span');
+          dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+          dot.style.background = branch.color;
+          header.appendChild(dot);
+
+          if (editingBranchId === branch.id) {
+            const input = document.createElement('input');
+            input.className = 'text-sm font-bold border border-slate-300 dark:border-slate-600 rounded-md px-2 py-0.5 outline-none w-36 text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800';
+            input.value = branch.name;
+            input.onclick = (e) => e.stopPropagation();
+            input.onkeydown = (e) => {
+              if (e.key === 'Enter') finishRename(branch, input.value);
+              if (e.key === 'Escape') { editingBranchId = null; render(); }
+            };
+            input.onblur = () => finishRename(branch, input.value);
+            header.appendChild(input);
+            setTimeout(() => input.focus(), 0);
+          } else {
+            const title = document.createElement('span');
+            title.className = 'text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate max-w-[170px]';
+            title.textContent = branch.name;
+            title.title = 'Doble clic para renombrar';
+            title.ondblclick = (e) => {
+              e.stopPropagation();
+              editingBranchId = branch.id;
+              render();
+            };
+            header.appendChild(title);
+
+            const count = document.createElement('span');
+            count.className = 'text-[11px] font-bold text-slate-500 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full';
+            count.textContent = branch.tags.length;
+            header.appendChild(count);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'text-slate-500 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 px-1.5 py-0.5 rounded text-xs transition';
+            editBtn.textContent = '✎';
+            editBtn.title = 'Editar nombre de rama';
+            editBtn.onclick = (e) => {
+              e.stopPropagation();
+              editingBranchId = branch.id;
+              render();
+            };
+            header.appendChild(editBtn);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'text-slate-400 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 px-1.5 py-0.5 rounded text-xs transition';
+            delBtn.textContent = '✕';
+            delBtn.title = 'Eliminar rama';
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              openConfirmModal('Eliminar rama', `¿Eliminar la rama "${branch.name}" y sus etiquetas?`, () => {
+                branches = branches.filter((b) => b.id !== branch.id);
+                save();
+                render();
+                showToast('Rama eliminada');
+              });
+            };
+            header.appendChild(delBtn);
+
+            const chev = document.createElement('span');
+            chev.className = 'chevron text-xs text-slate-500 dark:text-slate-300';
+            chev.textContent = '▾';
+            header.appendChild(chev);
+          }
+
+          const panel = document.createElement('div');
+          panel.className = 'tags-panel mt-3 bg-white/85 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 w-full max-w-md flex-wrap justify-center gap-2 shadow-sm';
+
+          branch.tags.forEach((tag) => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            pill.className = 'tag-pill rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 cursor-pointer';
+            pill.textContent = tag.label;
+            pill.onclick = () => openNote(branch.id, tag.id);
+            panel.appendChild(pill);
+          });
+
+          const addTagBtn = document.createElement('button');
+          addTagBtn.type = 'button';
+          addTagBtn.className = 'border border-dashed border-slate-400 dark:border-slate-500 hover:border-slate-700 dark:hover:border-slate-300 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-full px-3 py-1.5 text-xs font-semibold transition';
+          addTagBtn.textContent = '+ Etiqueta';
+          addTagBtn.onclick = () => {
+            const newTag = { id: 't' + Date.now(), label: 'Nueva etiqueta', text: '' };
+            branch.tags.push(newTag);
+            save();
+            render();
+            openNote(branch.id, newTag.id);
+          };
+          panel.appendChild(addTagBtn);
+
+          node.append(header, panel);
+          branchesGrid.appendChild(node);
+        });
+
+        requestAnimationFrame(drawLines);
+      }
+
+      function openNote(branchId, tagId) {
+        const branch = branches.find((b) => b.id === branchId);
+        const tag = branch && branch.tags.find((t) => t.id === tagId);
+        if (!tag) return;
+        activeBranchId = branchId;
+        activeTagId = tagId;
+        noteTitle.value = tag.label;
+        noteBody.value = tag.text;
+        noteBackdrop.classList.remove('hidden');
+        noteBackdrop.classList.add('flex');
+      }
+
+      function closeNote() {
+        noteBackdrop.classList.add('hidden');
+        noteBackdrop.classList.remove('flex');
+        activeBranchId = null;
+        activeTagId = null;
+        render();
+      }
+
+      function escapeAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function promptUnlockUser(targetUser, onSuccess) {
+        openPinModal(
+          `Desbloquear "${targetUser}"`,
+          'Este perfil es privado. Ingresa su PIN para ver su árbol.',
+          async (pinVal) => {
+            const digest = await hashPin(pinVal);
+            if (digest === store.pins[targetUser]) {
+              unlockedUsers.add(targetUser);
+              if (typeof onSuccess === 'function') onSuccess();
+              renderUsers();
+              render();
+              showToast(`Perfil "${targetUser}" desbloqueado`);
+            } else {
+              showToast('PIN incorrecto');
+              renderUsers();
+              render();
+            }
+          },
+          false
+        );
+      }
+
+      // Eventos de usuarios
+      userSelect.addEventListener('change', (e) => {
+        const targetUser = e.target.value;
+        const switchTo = () => {
+          currentUser = targetUser;
+          branches = store.users[currentUser] || clone(DEFAULT_DATA);
+          save();
+          renderUsers();
+          render();
+          showToast(`Perfil activo: ${currentUser}`);
+        };
+
+        if (isUserLocked(targetUser)) {
+          userSelect.value = currentUser;
+          promptUnlockUser(targetUser, switchTo);
+          return;
+        }
+        switchTo();
+      });
+
+      document.getElementById('lockUserBtn').addEventListener('click', () => {
+        if (store.pins[currentUser]) {
+          if (isUserLocked(currentUser)) {
+            promptUnlockUser(currentUser);
+            return;
+          }
+          // Bloquear inmediatamente el perfil actual
+          unlockedUsers.delete(currentUser);
+          closeNote();
+          renderUsers();
+          render();
+          showToast(`Perfil "${currentUser}" bloqueado`);
+        } else {
+          openPinModal(
+            `Proteger "${currentUser}" con PIN`,
+            'Define un PIN (4 o más caracteres) para que tu perfil sea privado en este navegador.',
+            async (pinVal) => {
+              if (pinVal.trim().length < 4) {
+                showToast('El PIN debe tener al menos 4 caracteres');
+                return;
+              }
+              store.pins[currentUser] = await hashPin(pinVal);
+              unlockedUsers.add(currentUser);
+              save();
+              renderUsers();
+              showToast('PIN privado activado');
+            },
+            false
+          );
+        }
+      });
+
+      document.getElementById('newUserBtn').addEventListener('click', () => {
+        openInputModal('Nuevo usuario privado', '', async (val, pinVal) => {
+          const name = val.trim();
+          if (!name) return;
+          if (store.users[name]) {
+            showToast('Ese usuario ya existe');
+            return;
+          }
+          store.users[name] = clone(DEFAULT_DATA);
+          if (pinVal && pinVal.trim().length >= 4) {
+            store.pins[name] = await hashPin(pinVal);
+          }
+          unlockedUsers.add(name);
+          currentUser = name;
+          branches = store.users[name];
+          save();
+          renderUsers();
+          render();
+          showToast(`Usuario "${name}" creado`);
+        }, true);
+      });
+
+      document.getElementById('dupUserBtn').addEventListener('click', () => {
+        if (isUserLocked(currentUser)) {
+          promptUnlockUser(currentUser);
+          return;
+        }
+        openInputModal('Duplicar árbol actual como:', `${currentUser} copia`, (val) => {
+          const name = val.trim();
+          if (!name) return;
+          if (store.users[name]) {
+            showToast('Ese usuario ya existe');
+            return;
+          }
+          store.users[name] = clone(branches);
+          currentUser = name;
+          branches = store.users[name];
+          save();
+          renderUsers();
+          render();
+          showToast(`Árbol duplicado en "${name}"`);
+        });
+      });
+
+      document.getElementById('delUserBtn').addEventListener('click', () => {
+        const names = Object.keys(store.users);
+        if (names.length <= 1) {
+          showToast('Debe existir al menos un usuario');
+          return;
+        }
+        const doDelete = () => {
+          openConfirmModal('Eliminar usuario', `¿Eliminar el perfil "${currentUser}" y su árbol?`, () => {
+            delete store.users[currentUser];
+            delete store.pins[currentUser];
+            unlockedUsers.delete(currentUser);
+            currentUser = Object.keys(store.users)[0];
+            branches = store.users[currentUser];
+            save();
+            renderUsers();
+            render();
+            showToast('Perfil eliminado');
+          });
+        };
+
+        if (isUserLocked(currentUser)) {
+          promptUnlockUser(currentUser, doDelete);
+          return;
+        }
+        doDelete();
+      });
+
+      // Eventos del árbol
+      document.getElementById('expandAllBtn').addEventListener('click', () => {
+        branches.forEach((b) => { b.open = true; });
+        save();
+        render();
+      });
+
+      document.getElementById('collapseAllBtn').addEventListener('click', () => {
+        branches.forEach((b) => { b.open = false; });
+        save();
+        render();
+      });
+
+      document.getElementById('addBranchBtn').addEventListener('click', () => {
+        openInputModal('Nombre de la nueva rama', 'Nueva rama', (val) => {
+          const name = val.trim();
+          if (!name) return;
+          const style = PALETTE[branches.length % PALETTE.length];
+          branches.push({
+            id: 'b' + Date.now(),
+            name,
+            color: style.color,
+            soft: style.soft,
+            open: true,
+            tags: []
+          });
+          save();
+          render();
+          showToast(`Rama "${name}" creada`);
+        });
+      });
+
+      // Eventos de notita post-it
+      noteBackdrop.addEventListener('click', (e) => {
+        if (e.target === noteBackdrop) closeNote();
+      });
+      document.getElementById('closeNoteBtn').addEventListener('click', closeNote);
+
+      const syncActiveNote = () => {
+        const branch = branches.find((b) => b.id === activeBranchId);
+        const tag = branch && branch.tags.find((t) => t.id === activeTagId);
+        if (!tag) return;
+        tag.label = noteTitle.value || 'Sin nombre';
+        tag.text = noteBody.value;
+        save();
+      };
+      noteTitle.addEventListener('input', syncActiveNote);
+      noteBody.addEventListener('input', syncActiveNote);
+
+      copyNoteBtn.addEventListener('click', () => {
+        copyText(noteBody.value, () => {
+          copyNoteBtn.textContent = '¡Copiado!';
+          copyNoteBtn.classList.replace('bg-amber-950', 'bg-emerald-700');
+          showToast('Copiado al portapapeles');
+          setTimeout(() => {
+            copyNoteBtn.textContent = 'Copiar';
+            copyNoteBtn.classList.replace('bg-emerald-700', 'bg-amber-950');
+          }, 1200);
+        });
+      });
+
+      document.getElementById('deleteNoteBtn').addEventListener('click', () => {
+        const branch = branches.find((b) => b.id === activeBranchId);
+        if (!branch) return;
+        branch.tags = branch.tags.filter((t) => t.id !== activeTagId);
+        save();
+        closeNote();
+        showToast('Etiqueta eliminada');
+      });
+
+      // Exportar / Importar JSON del usuario actual
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        if (isUserLocked(currentUser)) {
+          promptUnlockUser(currentUser);
+          return;
+        }
+        const blob = new Blob([JSON.stringify(branches, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `arbol-${currentUser.toLowerCase().replace(/\s+/g, '-')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('JSON exportado');
+      });
+
+      document.getElementById('importInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (Array.isArray(parsed)) {
+              branches = parsed;
+              save();
+              render();
+              showToast('Árbol importado');
+            } else {
+              showToast('El JSON no tiene formato de lista de ramas');
+            }
+          } catch (_) {
+            showToast('Archivo JSON inválido');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Eventos de modales
+      document.getElementById('inputModalCancel').addEventListener('click', closeInputModal);
+      document.getElementById('inputModalOk').addEventListener('click', () => {
+        const cb = inputCallback;
+        const val = inputModalField.value;
+        const pinVal = inputModalPin.value;
+        closeInputModal();
+        if (cb) cb(val, pinVal);
+      });
+      inputModalField.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const cb = inputCallback;
+          const val = inputModalField.value;
+          const pinVal = inputModalPin.value;
+          closeInputModal();
+          if (cb) cb(val, pinVal);
+        }
+      });
+
+      document.getElementById('pinCancelBtn').addEventListener('click', closePinModal);
+      document.getElementById('pinClearBtn').addEventListener('click', () => {
+        if (!pinAllowClear) return;
+        delete store.pins[currentUser];
+        unlockedUsers.add(currentUser);
+        save();
+        closePinModal();
+        renderUsers();
+        render();
+        showToast('PIN eliminado');
+      });
+      document.getElementById('pinOkBtn').addEventListener('click', () => {
+        const cb = pinCallback;
+        const val = pinModalInput.value;
+        closePinModal();
+        if (cb) cb(val);
+      });
+      pinModalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const cb = pinCallback;
+          const val = pinModalInput.value;
+          closePinModal();
+          if (cb) cb(val);
+        }
+      });
+
+      themeToggleBtn.addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      document.getElementById('confirmModalCancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModalOk').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeInputModal();
+          closePinModal();
+          closeConfirmModal();
+          if (activeTagId) closeNote();
+        }
+      });
+
+      window.addEventListener('resize', drawLines);
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+      renderUsers();
+      render();
+    })();
+  </script>
+</body>
+</html>
